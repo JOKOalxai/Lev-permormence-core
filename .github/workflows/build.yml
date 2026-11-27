@@ -1,0 +1,39 @@
+name: Build LEV Performance Core
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reassemble source archive
+        run: cat LEVPerformanceCore-Source.tar.gz.b64.* | base64 --decode > LEVPerformanceCore-Source.tar.gz
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.1.1'
+      - name: Extract source
+        run: tar -xzf LEVPerformanceCore-Source.tar.gz
+      - name: Build Forge mod
+        working-directory: LEVPerformanceCore
+        run: gradle --no-daemon clean build
+      - name: Upload mod JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: LEVPerformanceCore-Forge-1.20.1
+          path: LEVPerformanceCore/build/libs/LEVPerformanceCore-1.0.0.jar
+          if-no-files-found: error
+          retention-days: 14
