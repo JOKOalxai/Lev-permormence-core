@@ -40,6 +40,19 @@ jobs:
           sed -i 's/mod_version=2.0.0/mod_version=2.1.0/' LEVPerformanceCore/gradle.properties
           sed -i 's/version="2.0.0"/version="2.1.0"/' LEVPerformanceCore/src/main/resources/META-INF/mods.toml
           sed -i 's/LEV PERFORMANCE CORE 2.0.0/LEV PERFORMANCE CORE 2.1.0/' LEVPerformanceCore/src/main/java/com/lev/performancecore/client/gui/LPCSettingsScreen.java
+      - name: Normalize LEX Java prompt newlines
+        working-directory: LEVPerformanceCore
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("src/main/java/com/lev/performancecore/lex/LexAIClient.java")
+          s = p.read_text()
+          bad = '+ "Never ask the player to share their provider API key.' + chr(10) * 2 + '";'
+          good = '+ "Never ask the player to share their provider API key.' + chr(92) + 'n' + chr(92) + 'n";'
+          if bad not in s:
+              raise SystemExit("Expected malformed prompt literal was not found; refusing to patch unexpectedly.")
+          p.write_text(s.replace(bad, good, 1))
+          PY
       - name: Upload extracted 2.1.0 source for inspection
         uses: actions/upload-artifact@v4
         with:
