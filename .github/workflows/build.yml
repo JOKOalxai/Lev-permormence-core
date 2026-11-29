@@ -62,6 +62,7 @@ jobs:
           cp lpc-2.2.1-overlay/README.md LEVPerformanceCore/README.md
           sed -i 's/mod_version=2.0.0/mod_version=2.2.1/' LEVPerformanceCore/gradle.properties
           sed -i 's/version="2.0.0"/version="2.2.1"/' LEVPerformanceCore/src/main/resources/META-INF/mods.toml
+          sed -i 's/LEV PERFORMANCE CORE 2.0.0/LEV PERFORMANCE CORE 2.2.1/' LEVPerformanceCore/src/main/java/com/lev/performancecore/client/gui/LPCSettingsScreen.java
       - name: Verify version and provider defaults
         working-directory: LEVPerformanceCore
         run: |
