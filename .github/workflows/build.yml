@@ -1,6 +1,10 @@
 name: Build LEV Performance Core 2.0.0
 
 on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
   workflow_dispatch:
 
 permissions:
@@ -11,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Reassemble source archive
+      - name: Reassemble LPC 2.0 source archive
         run: cat LEVPerformanceCore-Source.tar.gz.b64.* | base64 --decode > LEVPerformanceCore-Source.tar.gz
       - uses: actions/setup-java@v4
         with:
@@ -20,15 +24,26 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.1.1'
-      - name: Extract source
+      - name: Extract LPC 2.0 source
         run: tar -xzf LEVPerformanceCore-Source.tar.gz
+      - name: Upload extracted source for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: LEVPerformanceCore-2.0.0-Source
+          path: |
+            LEVPerformanceCore/src
+            LEVPerformanceCore/build.gradle
+            LEVPerformanceCore/gradle.properties
+            LEVPerformanceCore/README.md
+          if-no-files-found: error
+          retention-days: 14
       - name: Build Forge mod
         working-directory: LEVPerformanceCore
         run: gradle --no-daemon clean build
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: LEVPerformanceCore-Forge-2.0.0
+          name: LEVPerformanceCore-Forge-1.20.1-2.0.0
           path: LEVPerformanceCore/build/libs/LEVPerformanceCore-2.0.0.jar
           if-no-files-found: error
           retention-days: 14
