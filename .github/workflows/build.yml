@@ -1,4 +1,4 @@
-name: Build LEV Performance Core
+name: Build LEV Performance Core 2.0.0
 
 on:
   push:
@@ -44,7 +44,7 @@ jobs:
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: LEVPerformanceCore-Forge-1.20.1
-          path: LEVPerformanceCore/build/libs/LEVPerformanceCore-1.0.0.jar
+          name: LEVPerformanceCore-Forge-2.0.0
+          path: LEVPerformanceCore/build/libs/LEVPerformanceCore-2.0.0.jar
           if-no-files-found: error
           retention-days: 14
