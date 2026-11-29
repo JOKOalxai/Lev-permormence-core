@@ -17,6 +17,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Reassemble LPC 2.0 source archive
         run: cat LEVPerformanceCore-Source.tar.gz.b64.* | base64 --decode > LEVPerformanceCore-Source.tar.gz
+      - name: Verify source archive
+        run: gzip -t LEVPerformanceCore-Source.tar.gz
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
