@@ -26,6 +26,18 @@ jobs:
           gradle-version: '8.1.1'
       - name: Extract source
         run: tar -xzf LEVPerformanceCore-Source.tar.gz
+      - name: Upload extracted source for development
+        uses: actions/upload-artifact@v4
+        with:
+          name: LEVPerformanceCore-Source-Forge-1.20.1
+          path: |
+            LEVPerformanceCore/src
+            LEVPerformanceCore/build.gradle
+            LEVPerformanceCore/settings.gradle
+            LEVPerformanceCore/gradle.properties
+            LEVPerformanceCore/gradle/wrapper
+          if-no-files-found: error
+          retention-days: 14
       - name: Build Forge mod
         working-directory: LEVPerformanceCore
         run: gradle --no-daemon clean build
