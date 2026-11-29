@@ -1,4 +1,4 @@
-name: Build LEV Performance Core 2.1.0
+name: Build LEV Performance Core 2.2.1
 
 on:
   push:
@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Reassemble LPC 2.0 base source archive
+      - name: Reassemble LPC base source archive
         run: cat LEVPerformanceCore-Source.tar.gz.b64.* | base64 --decode > LEVPerformanceCore-Source.tar.gz
       - name: Verify base source archive
         run: gzip -t LEVPerformanceCore-Source.tar.gz
@@ -28,7 +28,7 @@ jobs:
           gradle-version: '8.1.1'
       - name: Extract base source
         run: tar -xzf LEVPerformanceCore-Source.tar.gz
-      - name: Reassemble LPC 2.1.0 source overlay
+      - name: Reassemble LPC 2.1.0 world-awareness overlay
         run: cat LEVPerformanceCore-2.1.0-overlay.tar.gz.b64.* | base64 --decode > LEVPerformanceCore-2.1.0-overlay.tar.gz
       - name: Verify 2.1.0 overlay
         run: gzip -t LEVPerformanceCore-2.1.0-overlay.tar.gz
@@ -37,9 +37,6 @@ jobs:
           tar -xzf LEVPerformanceCore-2.1.0-overlay.tar.gz
           cp -R lpc-2.1.0-overlay/src/main/java/. LEVPerformanceCore/src/main/java/
           cp lpc-2.1.0-overlay/README.md LEVPerformanceCore/README.md
-          sed -i 's/mod_version=2.0.0/mod_version=2.1.0/' LEVPerformanceCore/gradle.properties
-          sed -i 's/version="2.0.0"/version="2.1.0"/' LEVPerformanceCore/src/main/resources/META-INF/mods.toml
-          sed -i 's/LEV PERFORMANCE CORE 2.0.0/LEV PERFORMANCE CORE 2.1.0/' LEVPerformanceCore/src/main/java/com/lev/performancecore/client/gui/LPCSettingsScreen.java
       - name: Normalize LEX Java prompt newlines
         working-directory: LEVPerformanceCore
         run: |
@@ -53,25 +50,45 @@ jobs:
               raise SystemExit("Expected malformed prompt literal was not found; refusing to patch unexpectedly.")
           p.write_text(s.replace(bad, good, 1))
           PY
-      - name: Upload extracted 2.1.0 source for inspection
+      - name: Reassemble LPC 2.2.1 model and error-handling overlay
+        run: cat LEVPerformanceCore-2.2.1-overlay.tar.gz.b64.* | base64 --decode > LEVPerformanceCore-2.2.1-overlay.tar.gz
+      - name: Verify 2.2.1 overlay
+        run: gzip -t LEVPerformanceCore-2.2.1-overlay.tar.gz
+      - name: Apply LPC 2.2.1 update
+        run: |
+          mkdir -p lpc-2.2.1-overlay
+          tar -xzf LEVPerformanceCore-2.2.1-overlay.tar.gz -C lpc-2.2.1-overlay
+          cp -R lpc-2.2.1-overlay/src/main/java/. LEVPerformanceCore/src/main/java/
+          cp lpc-2.2.1-overlay/README.md LEVPerformanceCore/README.md
+          sed -i 's/mod_version=2.0.0/mod_version=2.2.1/' LEVPerformanceCore/gradle.properties
+          sed -i 's/version="2.0.0"/version="2.2.1"/' LEVPerformanceCore/src/main/resources/META-INF/mods.toml
+      - name: Verify version and provider defaults
+        working-directory: LEVPerformanceCore
+        run: |
+          grep -q 'mod_version=2.2.1' gradle.properties
+          grep -q 'version="2.2.1"' src/main/resources/META-INF/mods.toml
+          grep -q 'openai/gpt-oss-120b' src/main/java/com/lev/performancecore/lex/LexProvider.java
+          grep -q 'gpt-6.2-astra' src/main/java/com/lev/performancecore/lex/LexProvider.java
+          grep -q 'gemini-4-neon' src/main/java/com/lev/performancecore/lex/LexProvider.java
+      - name: Upload 2.2.1 source for inspection
         uses: actions/upload-artifact@v4
         with:
-          name: LEVPerformanceCore-2.1.0-Source
+          name: LEVPerformanceCore-2.2.1-Source
           path: |
             LEVPerformanceCore/src
             LEVPerformanceCore/build.gradle
             LEVPerformanceCore/gradle.properties
             LEVPerformanceCore/README.md
-            lpc-2.1.0-overlay
+            lpc-2.2.1-overlay
           if-no-files-found: error
           retention-days: 14
       - name: Build Forge mod
         working-directory: LEVPerformanceCore
         run: gradle --no-daemon clean build
-      - name: Upload mod JAR
+      - name: Upload LPC 2.2.1 JAR
         uses: actions/upload-artifact@v4
         with:
-          name: LEVPerformanceCore-Forge-1.20.1-2.1.0
-          path: LEVPerformanceCore/build/libs/LEVPerformanceCore-2.1.0.jar
+          name: LEVPerformanceCore-Forge-1.20.1-2.2.1
+          path: LEVPerformanceCore/build/libs/LEVPerformanceCore-2.2.1.jar
           if-no-files-found: error
           retention-days: 14
