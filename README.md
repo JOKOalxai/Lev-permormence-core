@@ -1,24 +1,20 @@
-# LEV Performance Core 2.2.1
+# LEV Performance Core 2.2.3
 
-Minecraft 1.20.1 / Forge 47.4.10 / Java 17 client-side performance HUD and LEX AI world awareness.
+Minecraft 1.20.1 / Forge 47.4.10 / Java 17.
 
-## LEX AI model defaults
+## 2.2.3 changes
 
-- Groq: `openai/gpt-oss-120b`
-- OpenAI: `gpt-6.2-astra`
-- Gemini: `gemini-4-neon`
-- OpenRouter: `google/gemini-4-neon`
+- LEX AI output limit increased from 650 to 4096 tokens for longer replies.
+- Gemini multi-part text and OpenAI-compatible text-part responses are combined instead of reading only the first part.
+- LEX conversations are saved locally in `config/levperformancecore/lex-conversations.json`, separately from API keys.
+- Added a conversation manager with up to 10 saved conversations, New Chat, open/restore, and Delete controls. The complete transcript is retained when the chat screen is closed; only the latest 14 messages are sent as model context to keep requests bounded.
+- Added ten extra client controls: FPS limit, VSync, clouds, smooth lighting, entity shadows, view bobbing, auto jump, mipmap level, particle quality, and fullscreen.
+- Existing 2.2.2 settings and world-awareness behavior are retained.
 
-The Model ID remains editable in LPC Settings > API KEY. On first launch, known 2.1.0 default IDs are migrated to the current defaults automatically; custom model IDs are preserved. LEX now shows clearer messages for unavailable model IDs, invalid API keys, rate limits/quota, and malformed provider responses.
+## Privacy and storage
 
-Provider access and billing vary by account. Check availability and usage limits before sending requests. Never share your API key or `config/levperformancecore/lexai.json`.
-
-## LEX world awareness
-
-LEX receives the player's coordinates, dimension, and biome. Ore and structure scans are limited to chunks already loaded by the client; LEX does not load unexplored chunks or invent unseen coordinates. Local item grants remain limited by LPC's rules and single-player authority.
+Conversation transcripts are stored locally in `config/levperformancecore/lex-conversations.json`. Provider API keys remain in `config/levperformancecore/lexai.json`. Neither file is included in the mod JAR. Do not share either file.
 
 ## Build
 
-GitHub Actions builds with Java 17 and Gradle 8.1.1 for Minecraft 1.20.1 / Forge 47.4.10. Download the JAR artifact from the latest successful workflow run. A successful build is not a substitute for an in-game test.
-
-Close Minecraft, back up or remove older LPC JARs, then place only `LEVPerformanceCore-2.2.1.jar` in the Forge 1.20.1 `mods` folder. Do not load multiple LPC versions together.
+Build with GitHub Actions, Java 17, and Gradle 8.1.1. Download the `LEVPerformanceCore-Forge-1.20.1-2.2.3` artifact from the successful workflow run. A successful build is not a substitute for an in-game test.
